@@ -5,7 +5,8 @@ import AdminPage from './components/AdminPage.jsx';
 
 export default function App() {
   const [submitted, setSubmitted] = useState(false);
-  if (window.location.pathname.replace(/\/$/, '') === '/admin') return <AdminPage />;
+  const path = window.location.pathname.replace(/\/$/, '');
+  if (path === '/admin' || path === '/admin/sertifikat' || path === '/admin/qrcode') return <AdminPage />;
   return (
     <div className="page-shell">
       <header className="site-header">

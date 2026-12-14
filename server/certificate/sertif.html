@@ -2065,6 +2065,12 @@
             setTextInput('inputRecipientName', params.get('nama'));
             setTextInput('inputRecipientBirth', params.get('lahir'));
             setTextInput('inputRecipientInstitution', params.get('instansi'));
+            setTextInput('inputOrgName', params.get('orgName'));
+            setTextInput('inputOrgBranch', params.get('orgBranch'));
+            setTextInput('inputOrgAddress', params.get('orgAddress'));
+            setTextInput('inputOrgEmail', params.get('orgEmail'));
+            if (params.get('hasLogoLeft') === 'true' && params.get('headId')) document.getElementById('certLogoKiri').src = '/api/admin/certificate-letterhead-logo?id=' + encodeURIComponent(params.get('headId')) + '&side=left';
+            if (params.get('hasLogoRight') === 'true' && params.get('headId')) document.getElementById('certLogoKanan').src = '/api/admin/certificate-letterhead-logo?id=' + encodeURIComponent(params.get('headId')) + '&side=right';
             const role = document.getElementById('inputRoleCustom');
             if (role && params.has('jabatan')) {
                 role.value = params.get('jabatan');

@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { printVisitorCertificate } from '../lib/certificate.js';
+import CertificateManager from './CertificateManager.jsx';
+import QrCodeGenerator from './QrCodeGenerator.jsx';
+
+function getAdminView() {
+  const path = window.location.pathname.replace(/\/$/, '');
+  if (path === '/admin/sertifikat') return 'certificates';
+  if (path === '/admin/qrcode') return 'qrcode';
+  return 'visitors';
+}
 
 function ErrorNotice({ children }) {
   return children ? <p className="form-notice error-notice" role="alert">{children}</p> : null;
@@ -38,7 +47,7 @@ function LoginPanel({ onLogin }) {
   </section>;
 }
 
-function VisitorDashboard({ onLogout }) {
+function VisitorDashboard({ onLogout, onOpenCertificates, onOpenQrGenerator }) {
   const [visitors, setVisitors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -144,7 +153,7 @@ function VisitorDashboard({ onLogout }) {
     <ErrorNotice>{error}</ErrorNotice>
     <div className="dashboard-toolbar">
       <label className="search-box"><span className="visually-hidden">Cari pengunjung</span><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama, jabatan, instansi…" /></label>
-      <div className="toolbar-actions"><span className="record-count">{visitors.length} kunjungan</span><button className="button button-primary export-button" type="button" onClick={exportExcel} disabled={exporting}>{exporting ? 'Menyiapkan…' : 'Unduh Excel'}</button></div>
+      <div className="toolbar-actions"><span className="record-count">{visitors.length} kunjungan</span><button className="button button-secondary" type="button" onClick={onOpenQrGenerator}>Generator QR Code</button><button className="button button-secondary" type="button" onClick={onOpenCertificates}>Sertifikat & Arsip</button><button className="button button-primary export-button" type="button" onClick={exportExcel} disabled={exporting}>{exporting ? 'Menyiapkan…' : 'Unduh Excel'}</button></div>
     </div>
     {loading ? <div className="dashboard-state">Memuat data buku tamu…</div> : filtered.length === 0 ? <div className="dashboard-state"><strong>{visitors.length ? 'Data tidak ditemukan' : 'Belum ada kunjungan'}</strong><span>{visitors.length ? 'Coba kata pencarian lain.' : 'Data yang sudah dikirim pengunjung akan tampil di sini.'}</span></div> : <div className="table-wrap">
       <table className="visitor-table"><thead><tr><th>Nomor</th><th>Hari/Tanggal</th><th>Jam Masuk</th><th>Nama Lengkap</th><th>Tempat, Tanggal Lahir</th><th>Jabatan</th><th>Asal Instansi</th><th>Tujuan Kunjungan</th><th>Selfie</th><th>Aksi</th></tr></thead>
@@ -163,6 +172,7 @@ function VisitorDashboard({ onLogout }) {
 
 export default function AdminPage() {
   const [authState, setAuthState] = useState('checking');
+  const [adminView, setAdminView] = useState(getAdminView);
   const [authError, setAuthError] = useState('');
   const checkSession = useCallback(async () => {
     try {
@@ -175,17 +185,25 @@ export default function AdminPage() {
     }
   }, []);
   useEffect(() => { checkSession(); }, [checkSession]);
+  useEffect(() => {
+    const syncView = () => setAdminView(getAdminView());
+    window.addEventListener('popstate', syncView);
+    return () => window.removeEventListener('popstate', syncView);
+  }, []);
 
   const logout = useCallback(async () => {
     try { await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' }); }
     finally { setAuthState('anonymous'); }
   }, []);
+  const backToVisitors = useCallback(() => { window.history.pushState({}, '', '/admin'); setAdminView('visitors'); }, []);
+  const openCertificates = useCallback(() => { window.history.pushState({}, '', '/admin/sertifikat'); setAdminView('certificates'); }, []);
+  const openQrGenerator = useCallback(() => { window.history.pushState({}, '', '/admin/qrcode'); setAdminView('qrcode'); }, []);
 
   return <div className="admin-shell">
     <header className="admin-header"><a className="brand" href="/" aria-label="E-Presensi Jati Mas"><span className="brand-mark" aria-hidden="true">JM</span><span className="brand-text"><strong>E-PRESENSI</strong><span>JATI MAS</span></span></a><a className="text-link" href="/">Form Buku Tamu</a></header>
     <main className={`admin-main${authState === 'anonymous' ? ' login-main' : ''}`}>
       {authError && <ErrorNotice>{authError}</ErrorNotice>}
-      {authState === 'checking' ? <div className="dashboard-state">Memeriksa sesi admin…</div> : authState === 'authenticated' ? <VisitorDashboard onLogout={logout} /> : <LoginPanel onLogin={checkSession} />}
+      {authState === 'checking' ? <div className="dashboard-state">Memeriksa sesi admin…</div> : authState === 'authenticated' ? adminView === 'certificates' ? <CertificateManager onBack={backToVisitors} /> : adminView === 'qrcode' ? <QrCodeGenerator onBack={backToVisitors} /> : <VisitorDashboard onLogout={logout} onOpenCertificates={openCertificates} onOpenQrGenerator={openQrGenerator} /> : <LoginPanel onLogin={checkSession} />}
     </main>
     <footer><span>© {new Date().getFullYear()} PKBM Jati Mas</span><span>Area Admin</span></footer>
   </div>;

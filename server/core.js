@@ -32,6 +32,26 @@ export async function ensureSchema(sql = getSql()) {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )`;
       await sql`ALTER TABLE visitor_records ADD COLUMN IF NOT EXISTS tempat_tanggal_lahir VARCHAR(150) NOT NULL DEFAULT ''`;
+      await sql`CREATE TABLE IF NOT EXISTS certificate_letterheads (
+        id BIGSERIAL PRIMARY KEY,
+        name VARCHAR(120) NOT NULL UNIQUE,
+        org_name VARCHAR(200) NOT NULL,
+        org_branch VARCHAR(160) NOT NULL,
+        org_address VARCHAR(500) NOT NULL DEFAULT '',
+        org_email VARCHAR(200) NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`;
+      await sql`CREATE TABLE IF NOT EXISTS certificate_files (
+        id BIGSERIAL PRIMARY KEY,
+        institution VARCHAR(120) NOT NULL,
+        month_key VARCHAR(7) NOT NULL,
+        file_name VARCHAR(180) NOT NULL,
+        blob_path TEXT NOT NULL,
+        uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )`;
+      await sql`ALTER TABLE certificate_letterheads ADD COLUMN IF NOT EXISTS logo_left_path TEXT`;
+      await sql`ALTER TABLE certificate_letterheads ADD COLUMN IF NOT EXISTS logo_right_path TEXT`;
     })().catch((error) => { schemaReady = undefined; throw error; });
   }
   await schemaReady;

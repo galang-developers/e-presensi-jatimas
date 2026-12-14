@@ -8,6 +8,8 @@
     }
   },
   "rewrites": [
-    { "source": "/admin", "destination": "/index.html" }
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/sertifikat", "destination": "/index.html" },
+    { "source": "/admin/qrcode", "destination": "/index.html" }
   ]
 }

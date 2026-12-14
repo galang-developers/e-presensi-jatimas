@@ -1,4 +1,4 @@
-export function printVisitorCertificate(visitor) {
+export function printVisitorCertificate(visitor, letterhead = null) {
   const params = new URLSearchParams({
     nama: visitor.namaLengkap || '',
     lahir: visitor.tempatTanggalLahir || '',
@@ -6,6 +6,13 @@ export function printVisitorCertificate(visitor) {
     jabatan: visitor.jabatan || '',
     nomor: visitor.nomor || '',
     photoId: visitor.id || '',
+    orgName: letterhead?.orgName || '',
+    orgBranch: letterhead?.orgBranch || '',
+    orgAddress: letterhead?.orgAddress || '',
+    orgEmail: letterhead?.orgEmail || '',
+    headId: letterhead?.id || '',
+    hasLogoLeft: String(Boolean(letterhead?.hasLogoLeft)),
+    hasLogoRight: String(Boolean(letterhead?.hasLogoRight)),
   });
   const popup = window.open('about:blank', '_blank');
   if (!popup) throw new Error('Popup cetak diblokir browser. Izinkan popup untuk situs ini lalu coba lagi.');
