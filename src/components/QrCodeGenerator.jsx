@@ -14,42 +14,38 @@ const PRINT_PRESETS = {
   a5: {
     id: 'a5',
     label: 'A5 — 14,8 × 21 cm (Stand Meja Standar)',
-    shortDesc: 'Default paling pas untuk stand akrilik meja resepsionis. Dicetak di kertas A4 dengan garis potong.',
+    shortDesc: 'Default paling pas untuk stand akrilik meja resepsionis. Cetak tanpa margin (full bleed).',
     widthMm: 148,
     heightMm: 210,
     canvasWidth: 1240,
     canvasHeight: 1754,
-    fullPage: false,
   },
   a6: {
     id: 'a6',
     label: 'A6 — 10,5 × 14,8 cm (Stand Meja Kecil)',
-    shortDesc: 'Ukuran ringkas seukuran genggaman seperti foto contoh. Dicetak di kertas A4 dengan garis potong.',
+    shortDesc: 'Ukuran ringkas seukuran genggaman seperti foto contoh. Cetak tanpa margin.',
     widthMm: 105,
     heightMm: 148,
     canvasWidth: 1240,
     canvasHeight: 1754,
-    fullPage: false,
   },
   r4: {
     id: 'r4',
     label: '4R — 10 × 15 cm (Frame / Akrilik 4R)',
-    shortDesc: 'Ukuran foto 4R untuk stand akrilik meja 10×15 cm. Dicetak di kertas A4 dengan garis potong.',
+    shortDesc: 'Ukuran foto 4R untuk stand akrilik meja 10×15 cm. Cetak tanpa margin.',
     widthMm: 100,
     heightMm: 150,
     canvasWidth: 1080,
     canvasHeight: 1620,
-    fullPage: false,
   },
   a4: {
     id: 'a4',
     label: 'A4 — 21 × 29,7 cm (Kertas Penuh)',
-    shortDesc: 'Mengisi penuh 1 lembar kertas A4 tanpa garis potong.',
+    shortDesc: 'Mengisi penuh 1 lembar kertas A4 tanpa margin.',
     widthMm: 210,
     heightMm: 297,
     canvasWidth: 1240,
     canvasHeight: 1754,
-    fullPage: true,
   },
 };
 
@@ -211,13 +207,8 @@ export default function QrCodeGenerator({ onBack }) {
       setError('Popup cetak diblokir browser. Izinkan popup lalu coba lagi.');
       return;
     }
-    const pageCss = activePreset.fullPage
-      ? '@page{size:A4 portrait;margin:0}body{margin:0;background:#fff}img{width:210mm;height:297mm;display:block}'
-      : `@page{size:A4 portrait;margin:10mm}body{margin:0;min-height:calc(297mm - 20mm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm;background:#fff;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cut-box{width:${activePreset.widthMm}mm;height:${activePreset.heightMm}mm;border:0.35mm dashed #9fb0a7;box-sizing:content-box;display:block}.cut-box img{width:100%;height:100%;display:block}.cut-note{font-size:9pt;color:#5a6b62}`;
-    const bodyHtml = activePreset.fullPage
-      ? `<img src="${dataUrl}" alt="Poster QR Code" onload="window.print()" />`
-      : `<div class="cut-box"><img src="${dataUrl}" alt="Poster QR Code" onload="window.print()" /></div><div class="cut-note">Ukuran potong: ${activePreset.label} • Gunakan skala 100% (Actual Size) pada dialog cetak.</div>`;
-    popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8" /><title>Cetak QR Code (${activePreset.id.toUpperCase()})</title><style>${pageCss}</style></head><body>${bodyHtml}</body></html>`);
+    const pageCss = `@page{size:${activePreset.widthMm}mm ${activePreset.heightMm}mm;margin:0}*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{width:${activePreset.widthMm}mm;height:${activePreset.heightMm}mm;background:#fff;overflow:hidden}img{display:block;width:${activePreset.widthMm}mm;height:${activePreset.heightMm}mm}`;
+    popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8" /><title></title><style>${pageCss}</style></head><body><img src="${dataUrl}" alt="Poster QR Code" onload="window.focus();window.print();" /></body></html>`);
     popup.document.close();
   }
 
