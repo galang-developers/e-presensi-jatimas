@@ -54,3 +54,104 @@
 .qr-preview-note{margin:12px 0 0;font-size:11px;color:var(--muted);word-break:break-all;text-align:center}
 @media(max-width:900px){.qr-work-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.qr-preview-header{flex-direction:column;align-items:flex-start}.qr-canvas-frame{padding:12px}}
+
+/* Admin Sidebar Workspace & Redesigned Table */
+.admin-workspace{display:flex;min-height:100vh;background:#f5f7f6}
+.admin-sidebar{position:sticky;top:0;height:100vh;width:254px;flex-shrink:0;display:flex;flex-direction:column;background:#0c2318;color:#d6e4dc;border-right:1px solid #163727;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+.admin-sidebar::-webkit-scrollbar{display:none}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:20px 18px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand-badge{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#1b573b;color:#fff;font-size:13px;font-weight:800;letter-spacing:.03em;flex-shrink:0}
+.sidebar-brand-text{display:grid;gap:2px;min-width:0}
+.sidebar-brand-text strong{font-size:14px;font-weight:700;color:#fff;line-height:1.2}
+.sidebar-brand-text span{font-size:11px;color:#7da08d;line-height:1.2}
+.sidebar-nav{flex:1;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.sidebar-section-label{padding:0 10px 7px;font-size:10px;font-weight:700;letter-spacing:.1em;color:#628573;text-transform:uppercase}
+.sidebar-section-spaced{margin-top:16px}
+.sidebar-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#a7c0b3;font-size:13px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.sidebar-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.sidebar-item.is-active{background:#164b33;border-color:rgba(255,255,255,.09);color:#fff;font-weight:600}
+.sidebar-item svg{flex-shrink:0;opacity:.88}
+.sidebar-item.is-active svg{opacity:1}
+.sidebar-footer{padding:14px 12px 16px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:12px}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:0 4px}
+.sidebar-user-avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#1a553a;color:#e7f3ec;font-size:11px;font-weight:800;flex-shrink:0}
+.sidebar-user-info{display:grid;gap:1px;min-width:0}
+.sidebar-user-info strong{font-size:12px;font-weight:700;color:#fff}
+.sidebar-user-info span{font-size:11px;color:#7c9e8b}
+.sidebar-logout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:38px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:transparent;color:#d6e4dc;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.sidebar-logout:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28);color:#fff}
+
+.admin-content-shell{flex:1;min-width:0;display:flex;flex-direction:column}
+.admin-topbar{display:flex;align-items:center;gap:14px;padding:20px 30px;background:#fff;border-bottom:1px solid #e5ebe7}
+.admin-topbar-copy h1{margin:0 0 3px;font:700 20px Arial,system-ui,sans-serif;letter-spacing:-.02em;color:#14231b}
+.admin-topbar-copy p{margin:0;font-size:13px;color:#67776f}
+.sidebar-toggle{display:none;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #dce5df;border-radius:8px;background:#fff;color:#273b31;cursor:pointer;flex-shrink:0}
+.sidebar-backdrop{display:none}
+.admin-workspace-main{flex:1;padding:24px 30px 36px;min-width:0}
+
+/* Redesigned Visitor Table Card */
+.admin-dashboard{max-width:1360px}
+.data-card{background:#fff;border:1px solid #e3e9e5;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(17,40,28,.025)}
+.data-card-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-bottom:1px solid #edf1ee;flex-wrap:wrap}
+.data-card-toolbar .search-box{height:40px;max-width:420px;border-color:#dce4df;background:#fafcfb}
+.data-card-toolbar .search-box input{background:transparent;font-size:13px}
+.data-card-toolbar .export-button{min-height:40px;padding:0 16px}
+.data-card .dashboard-state{border:0;border-radius:0;min-height:220px}
+
+.table-wrap{overflow:auto;max-height:calc(100vh - 290px);min-height:200px;border:0;border-radius:0;scrollbar-width:none;-ms-overflow-style:none}
+.table-wrap::-webkit-scrollbar{display:none}
+
+.visitor-table{width:100%;border-collapse:collapse;white-space:normal;font-size:13px}
+.visitor-table thead th{position:sticky;top:0;z-index:1;padding:12px 16px;background:#f7faf8;color:#5b6b63;border-bottom:1px solid #e4ebe7;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.visitor-table tbody td{padding:13px 16px;border-bottom:1px solid #eef2ef;color:#2e3f36;vertical-align:middle}
+.visitor-table tbody tr:last-child td{border-bottom:0}
+.visitor-table tbody tr:hover{background:#f9fbfa}
+.visitor-table .col-num{width:54px;text-align:center;font-variant-numeric:tabular-nums;color:#6c7d74;font-weight:600}
+.visitor-table .col-actions{width:1%;white-space:nowrap;text-align:right}
+.visitor-identity{display:flex;align-items:center;gap:12px;min-width:210px}
+.photo-thumb-button{width:42px;height:42px;border-radius:9px;border:1px solid #dfe7e2;flex-shrink:0;transition:transform .15s,border-color .15s}
+.photo-thumb-button:hover{transform:scale(1.05);border-color:#145c45}
+.cell-stack{display:grid;gap:3px;min-width:0}
+.cell-primary{font-weight:600;color:#17261f;line-height:1.35}
+.cell-secondary{font-size:12px;color:#6b7c73;line-height:1.35}
+.visitor-table .purpose-cell{min-width:200px;max-width:300px;line-height:1.5;color:#35473e}
+
+.row-actions{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
+.table-action-btn{height:30px;padding:0 10px;border:1px solid #dce5df;border-radius:7px;background:#fff;color:#30453a;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.table-action-btn:hover{background:#f4f7f5;border-color:#c6d4cc}
+.table-action-cert{border-color:#cde0d5;background:#f7fbf8;color:#145c45}
+.table-action-cert:hover{background:#eaf4ee;border-color:#a9cbb7}
+.table-action-danger{border-color:#f0d8d6;color:#9d3a33}
+.table-action-danger:hover{background:#fff3f2;border-color:#e4b9b5}
+
+.data-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 20px;border-top:1px solid #edf1ee;background:#fafcfb;font-size:11px;color:#73837b;flex-wrap:wrap}
+
+/* Edit Modal Photo Replacement & Hidden Modal Scrollbar */
+.edit-modal{scrollbar-width:none;-ms-overflow-style:none}
+.edit-modal::-webkit-scrollbar{display:none}
+.edit-photo-field{display:flex;align-items:center;gap:14px;padding:12px;margin-bottom:16px;border:1px solid #e3ebe6;border-radius:10px;background:#f8fbf9}
+.edit-photo-preview{width:72px;height:72px;border-radius:9px;object-fit:cover;border:1px solid #dce5df;background:#edf2ee;flex-shrink:0}
+.edit-photo-controls{display:grid;gap:4px;min-width:0}
+.edit-photo-controls strong{font-size:12px;color:#1c2e25}
+.edit-photo-controls>span{font-size:11px;color:#6c7c73;line-height:1.4}
+.edit-photo-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.edit-photo-buttons .button{min-height:32px;padding:0 12px;font-size:11px}
+
+.certificate-manager,.qr-generator{max-width:1360px;margin:0}
+
+@media(max-width:900px){
+  .sidebar-toggle{display:inline-flex}
+  .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:29;background:rgba(10,24,17,.45)}
+  .admin-sidebar{position:fixed;left:0;top:0;bottom:0;z-index:30;transform:translateX(-100%);transition:transform .2s ease}
+  .admin-sidebar.is-open{transform:translateX(0)}
+  .admin-topbar{padding:16px 20px}
+  .admin-workspace-main{padding:18px 20px 28px}
+}
+@media(max-width:560px){
+  .admin-topbar{padding:14px 16px}
+  .admin-topbar-copy h1{font-size:18px}
+  .admin-workspace-main{padding:14px 14px 24px}
+  .data-card-toolbar{padding:14px}
+  .data-card-footer{padding:10px 14px}
+  .edit-photo-field{align-items:flex-start;flex-direction:column}
+}

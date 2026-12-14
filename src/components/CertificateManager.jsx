@@ -140,7 +140,6 @@ export default function CertificateManager({ onBack }) {
   }, [files]);
 
   return <section className="certificate-manager">
-    <div className="dashboard-topline"><div><div className="eyebrow">PENGELOLAAN DOKUMEN</div><h1>Sertifikat & Arsip</h1><p>Simpan kop per lembaga, pilih penerima, lalu arsipkan PDF per bulan.</p></div><button className="button button-secondary" type="button" onClick={onBack}>Kembali</button></div>
     {error && <p className="form-notice error-notice" role="alert">{error}</p>}{notice && <p className="certificate-notice" role="status">{notice}</p>}
     <div className="certificate-work-grid">
       <section className="certificate-panel"><div className="eyebrow">01 · TEMPLATE KOP</div><h2>Kop Lembaga</h2><p className="panel-description">Buat satu template untuk setiap lembaga. Nama template dipakai untuk mengelompokkan arsip.</p>

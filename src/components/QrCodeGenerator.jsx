@@ -151,15 +151,6 @@ export default function QrCodeGenerator({ onBack }) {
 
   return (
     <section className="qr-generator">
-      <div className="dashboard-topline">
-        <div>
-          <div className="eyebrow">MEDIA PRESENSI</div>
-          <h1>Generator QR Code</h1>
-          <p>Buat poster QR code lengkap dengan logo lembaga dan email, atau unduh QR code saja.</p>
-        </div>
-        <button className="button button-secondary" type="button" onClick={onBack}>Kembali</button>
-      </div>
-
       {error && <p className="form-notice error-notice" role="alert">{error}</p>}
       {notice && <p className="certificate-notice" role="status">{notice}</p>}
 

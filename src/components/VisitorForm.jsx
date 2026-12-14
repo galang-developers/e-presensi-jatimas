@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { compressSelfie } from '../lib/image.js';
 import { limits, validateVisitor } from '../lib/validation.js';
 
 const initialValues = { namaLengkap: '', tempatTanggalLahir: '', jabatan: '', asalInstansi: '', tujuanKunjungan: '', selfieDataUrl: '' };
@@ -8,31 +9,6 @@ const fields = [
   { name: 'jabatan', label: 'Jabatan', placeholder: 'Contoh: Tutor, Pengelola', required: true },
   { name: 'asalInstansi', label: 'Asal Instansi', placeholder: 'Masukkan asal instansi', required: true },
 ];
-
-async function compressSelfie(file) {
-  if (!file.type.startsWith('image/')) throw new Error('Pilih file foto yang valid.');
-  if (file.size > 15 * 1024 * 1024) throw new Error('Ukuran foto maksimal 15 MB.');
-  let bitmap;
-  try { bitmap = await createImageBitmap(file); }
-  catch { throw new Error('Foto tidak dapat dibaca. Coba ambil ulang selfie.'); }
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext('2d', { alpha: false });
-  context.fillStyle = '#ffffff';
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
-  let quality = 0.84;
-  let dataUrl = canvas.toDataURL('image/jpeg', quality);
-  while (dataUrl.length > 3_400_000 && quality > 0.52) {
-    quality -= 0.08;
-    dataUrl = canvas.toDataURL('image/jpeg', quality);
-  }
-  if (dataUrl.length > 3_400_000) throw new Error('Foto masih terlalu besar. Coba ambil ulang dengan kamera.');
-  return dataUrl;
-}
 
 export default function VisitorForm({ onSuccess }) {
   const [values, setValues] = useState(initialValues);

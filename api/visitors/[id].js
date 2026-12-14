@@ -1,7 +1,20 @@
-import { del } from '@vercel/blob';
+import { del, put } from '@vercel/blob';
+import { randomUUID } from 'node:crypto';
 import { ensureSchema, getSql, requireAdmin, sendJson } from '../../server/core.js';
 
+const MAX_SELFIE_BYTES = 2_500_000;
 const LIMITS = { namaLengkap: 120, tempatTanggalLahir: 150, jabatan: 100, asalInstansi: 150, tujuanKunjungan: 1000 };
+
+function parseJpegDataUrl(dataUrl) {
+  if (typeof dataUrl !== 'string' || dataUrl.length > MAX_SELFIE_BYTES * 1.4 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(dataUrl)) {
+    return null;
+  }
+  const buffer = Buffer.from(dataUrl.slice('data:image/jpeg;base64,'.length), 'base64');
+  if (buffer.length < 8 || buffer.length > MAX_SELFIE_BYTES || buffer[0] !== 0xff || buffer[1] !== 0xd8 || buffer.at(-2) !== 0xff || buffer.at(-1) !== 0xd9) {
+    return null;
+  }
+  return buffer;
+}
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -26,9 +39,31 @@ export default async function handler(req, res) {
         if ((key !== 'tujuanKunjungan' && !value) || value.length > max || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value)) return sendJson(res, 400, { error: 'Periksa kembali data dan batas panjang isian.' });
         values[key] = value;
       }
-      const updated = await sql`UPDATE visitor_records SET nama_lengkap = ${values.namaLengkap}, tempat_tanggal_lahir = ${values.tempatTanggalLahir}, jabatan = ${values.jabatan}, asal_instansi = ${values.asalInstansi}, tujuan_kunjungan = ${values.tujuanKunjungan} WHERE id = ${id} RETURNING id`;
-      if (!updated.length) return sendJson(res, 404, { error: 'Data pengunjung tidak ditemukan.' });
-      return sendJson(res, 200, { success: true });
+
+      let replacementPhoto = null;
+      if (typeof body.selfieDataUrl === 'string' && body.selfieDataUrl.trim()) {
+        replacementPhoto = parseJpegDataUrl(body.selfieDataUrl.trim());
+        if (!replacementPhoto) return sendJson(res, 400, { error: 'Format foto baru tidak valid atau terlalu besar.' });
+        if (!process.env.BLOB_READ_WRITE_TOKEN) return sendJson(res, 503, { error: 'Penyimpanan foto belum dikonfigurasi.' });
+      }
+
+      const existingRows = await sql`SELECT id, selfie_path FROM visitor_records WHERE id = ${id} LIMIT 1`;
+      if (!existingRows.length) return sendJson(res, 404, { error: 'Data pengunjung tidak ditemukan.' });
+
+      let nextSelfiePath = existingRows[0].selfie_path;
+      if (replacementPhoto) {
+        const targetPath = nextSelfiePath || `selfies/${randomUUID()}.jpg`;
+        const uploaded = await put(targetPath, replacementPhoto, {
+          access: 'private',
+          contentType: 'image/jpeg',
+          addRandomSuffix: false,
+          allowOverwrite: true,
+        });
+        nextSelfiePath = uploaded.pathname;
+      }
+
+      await sql`UPDATE visitor_records SET nama_lengkap = ${values.namaLengkap}, tempat_tanggal_lahir = ${values.tempatTanggalLahir}, jabatan = ${values.jabatan}, asal_instansi = ${values.asalInstansi}, tujuan_kunjungan = ${values.tujuanKunjungan}, selfie_path = ${nextSelfiePath} WHERE id = ${id}`;
+      return sendJson(res, 200, { success: true, photoReplaced: Boolean(replacementPhoto) });
     }
     const rows = await sql`DELETE FROM visitor_records WHERE id = ${id} RETURNING selfie_path`;
     if (!rows.length) return sendJson(res, 404, { error: 'Data pengunjung tidak ditemukan.' });
