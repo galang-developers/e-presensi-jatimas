@@ -10,6 +10,49 @@ import {
   renderQrPosterToCanvas,
 } from '../lib/qrcodeCard.js';
 
+const PRINT_PRESETS = {
+  a5: {
+    id: 'a5',
+    label: 'A5 — 14,8 × 21 cm (Stand Meja Standar)',
+    shortDesc: 'Default paling pas untuk stand akrilik meja resepsionis. Dicetak di kertas A4 dengan garis potong.',
+    widthMm: 148,
+    heightMm: 210,
+    canvasWidth: 1240,
+    canvasHeight: 1754,
+    fullPage: false,
+  },
+  a6: {
+    id: 'a6',
+    label: 'A6 — 10,5 × 14,8 cm (Stand Meja Kecil)',
+    shortDesc: 'Ukuran ringkas seukuran genggaman seperti foto contoh. Dicetak di kertas A4 dengan garis potong.',
+    widthMm: 105,
+    heightMm: 148,
+    canvasWidth: 1240,
+    canvasHeight: 1754,
+    fullPage: false,
+  },
+  r4: {
+    id: 'r4',
+    label: '4R — 10 × 15 cm (Frame / Akrilik 4R)',
+    shortDesc: 'Ukuran foto 4R untuk stand akrilik meja 10×15 cm. Dicetak di kertas A4 dengan garis potong.',
+    widthMm: 100,
+    heightMm: 150,
+    canvasWidth: 1080,
+    canvasHeight: 1620,
+    fullPage: false,
+  },
+  a4: {
+    id: 'a4',
+    label: 'A4 — 21 × 29,7 cm (Kertas Penuh)',
+    shortDesc: 'Mengisi penuh 1 lembar kertas A4 tanpa garis potong.',
+    widthMm: 210,
+    heightMm: 297,
+    canvasWidth: 1240,
+    canvasHeight: 1754,
+    fullPage: true,
+  },
+};
+
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -26,11 +69,13 @@ export default function QrCodeGenerator({ onBack }) {
   const [logoSrc, setLogoSrc] = useState(DEFAULT_LOGO_URL);
   const [logoLabel, setLogoLabel] = useState('Logo default PKBM Jati Mas');
   const [logoImage, setLogoImage] = useState(null);
+  const [printPresetId, setPrintPresetId] = useState('a5');
   const [previewMode, setPreviewMode] = useState('poster');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const previewCanvasRef = useRef(null);
   const fileInputRef = useRef(null);
+  const activePreset = PRINT_PRESETS[printPresetId] || PRINT_PRESETS.a5;
 
   useEffect(() => {
     let cancelled = false;
@@ -61,13 +106,20 @@ export default function QrCodeGenerator({ onBack }) {
       if (previewMode === 'qr') {
         renderQrOnlyToCanvas(canvas, { url, logoImage, size: 1024 });
       } else {
-        renderQrPosterToCanvas(canvas, { url, topText, emailText, logoImage });
+        renderQrPosterToCanvas(canvas, {
+          url,
+          topText,
+          emailText,
+          logoImage,
+          width: activePreset.canvasWidth,
+          height: activePreset.canvasHeight,
+        });
       }
       setError('');
     } catch (reason) {
       setError(reason.message || 'QR code belum dapat dibuat.');
     }
-  }, [url, topText, emailText, logoImage, previewMode]);
+  }, [url, topText, emailText, logoImage, previewMode, activePreset]);
 
   async function handleLogoChange(event) {
     const file = event.target.files?.[0];
@@ -114,9 +166,16 @@ export default function QrCodeGenerator({ onBack }) {
       return;
     }
     const offscreen = document.createElement('canvas');
-    renderQrPosterToCanvas(offscreen, { url, topText, emailText, logoImage });
-    downloadCanvasAsPng(offscreen, 'poster-qrcode-e-presensi.png');
-    setNotice('Desain poster QR code berhasil diunduh.');
+    renderQrPosterToCanvas(offscreen, {
+      url,
+      topText,
+      emailText,
+      logoImage,
+      width: activePreset.canvasWidth,
+      height: activePreset.canvasHeight,
+    });
+    downloadCanvasAsPng(offscreen, `poster-qrcode-e-presensi-${activePreset.id}.png`);
+    setNotice(`Desain poster QR code (${activePreset.id.toUpperCase()}) berhasil diunduh.`);
     setError('');
   }
 
@@ -138,14 +197,27 @@ export default function QrCodeGenerator({ onBack }) {
       return;
     }
     const offscreen = document.createElement('canvas');
-    renderQrPosterToCanvas(offscreen, { url, topText, emailText, logoImage });
+    renderQrPosterToCanvas(offscreen, {
+      url,
+      topText,
+      emailText,
+      logoImage,
+      width: activePreset.canvasWidth,
+      height: activePreset.canvasHeight,
+    });
     const dataUrl = offscreen.toDataURL('image/png');
     const popup = window.open('', '_blank');
     if (!popup) {
       setError('Popup cetak diblokir browser. Izinkan popup lalu coba lagi.');
       return;
     }
-    popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8" /><title>Cetak QR Code E-Presensi</title><style>@page{margin:10mm}body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff}img{max-width:100%;max-height:95vh;height:auto;display:block}</style></head><body><img src="${dataUrl}" alt="Poster QR Code" onload="window.print()" /></body></html>`);
+    const pageCss = activePreset.fullPage
+      ? '@page{size:A4 portrait;margin:0}body{margin:0;background:#fff}img{width:210mm;height:297mm;display:block}'
+      : `@page{size:A4 portrait;margin:10mm}body{margin:0;min-height:calc(297mm - 20mm);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm;background:#fff;font-family:Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cut-box{width:${activePreset.widthMm}mm;height:${activePreset.heightMm}mm;border:0.35mm dashed #9fb0a7;box-sizing:content-box;display:block}.cut-box img{width:100%;height:100%;display:block}.cut-note{font-size:9pt;color:#5a6b62}`;
+    const bodyHtml = activePreset.fullPage
+      ? `<img src="${dataUrl}" alt="Poster QR Code" onload="window.print()" />`
+      : `<div class="cut-box"><img src="${dataUrl}" alt="Poster QR Code" onload="window.print()" /></div><div class="cut-note">Ukuran potong: ${activePreset.label} • Gunakan skala 100% (Actual Size) pada dialog cetak.</div>`;
+    popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8" /><title>Cetak QR Code (${activePreset.id.toUpperCase()})</title><style>${pageCss}</style></head><body>${bodyHtml}</body></html>`);
     popup.document.close();
   }
 
@@ -238,15 +310,29 @@ export default function QrCodeGenerator({ onBack }) {
             </div>
           </div>
 
+          <div className="field">
+            <label htmlFor="qr-print-size">Ukuran Cetak (Untuk Stand Meja)</label>
+            <select
+              id="qr-print-size"
+              value={printPresetId}
+              onChange={(event) => setPrintPresetId(event.target.value)}
+            >
+              {Object.values(PRINT_PRESETS).map((preset) => (
+                <option key={preset.id} value={preset.id}>{preset.label}</option>
+              ))}
+            </select>
+            <p className="qr-size-hint">{activePreset.shortDesc}</p>
+          </div>
+
           <div className="qr-download-actions">
-            <button type="button" className="button button-primary" onClick={downloadPoster}>
+            <button type="button" className="button button-primary" onClick={printPoster}>
+              Cetak Poster ({activePreset.widthMm} × {activePreset.heightMm} mm)
+            </button>
+            <button type="button" className="button button-secondary" onClick={downloadPoster}>
               Download Desain Lengkap (PNG)
             </button>
             <button type="button" className="button button-secondary" onClick={downloadQrOnly}>
               Download QR Code Saja (PNG)
-            </button>
-            <button type="button" className="button button-secondary" onClick={printPoster}>
-              Cetak Poster
             </button>
           </div>
         </section>

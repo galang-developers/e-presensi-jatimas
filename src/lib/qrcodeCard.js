@@ -185,15 +185,15 @@ export function renderQrPosterToCanvas(canvas, {
     ctx.textBaseline = 'middle';
     fitFontSize(ctx, heading, {
       maxWidth: width * 0.72,
-      initialSize: 88,
-      minSize: 42,
+      initialSize: Math.round(width * 0.081),
+      minSize: Math.round(width * 0.038),
       weight: '800',
       family: fontFamily,
     });
     ctx.fillText(heading, width / 2, height * 0.165);
   }
 
-  const qrSize = Math.round(width * 0.62);
+  const qrSize = Math.round(Math.min(width * 0.62, height * 0.44));
   const qrX = Math.round((width - qrSize) / 2);
   const qrY = Math.round(height * 0.25);
 
@@ -212,12 +212,12 @@ export function renderQrPosterToCanvas(canvas, {
     ctx.textBaseline = 'middle';
     const fontSize = fitFontSize(ctx, email, {
       maxWidth: width * 0.76,
-      initialSize: 42,
-      minSize: 22,
+      initialSize: Math.round(width * 0.039),
+      minSize: Math.round(width * 0.02),
       weight: '700',
       family: fontFamily,
     });
-    const textY = height * 0.755;
+    const textY = Math.max(qrY + qrSize + height * 0.075, height * 0.76);
     ctx.fillText(email, width / 2, textY);
 
     const textWidth = ctx.measureText(email).width;
